@@ -11,6 +11,7 @@ import dev.alinou.chestifier.interfaces.SlotClicker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.CharacterEvent;
@@ -48,7 +49,7 @@ public abstract class AbstractContainerScreenMixin extends Screen implements Slo
     private static boolean searchLocked = false;
     private static String lockedSearch = "";
 
-    @Shadow protected abstract void slotClicked(Slot slot, int invSlot, int button, ContainerInput slotActionType);
+    @Shadow protected abstract void slotClicked(SlotWidget slot, int invSlot, int button, ContainerInput slotActionType);
     @Shadow protected abstract boolean isHovering(int x, int y, int w, int h, double pX, double pY);
     @Shadow @Final protected AbstractContainerMenu menu;
     @Shadow protected int leftPos, topPos;
@@ -57,7 +58,7 @@ public abstract class AbstractContainerScreenMixin extends Screen implements Slo
     protected AbstractContainerScreenMixin() { super(null); }
 
     @Override
-    public void Chestifier$onMouseClick(Slot slot, int invSlot, int button, ContainerInput slotActionType) {
+    public void Chestifier$onMouseClick(SlotWidget slot, int invSlot, int button, ContainerInput slotActionType) {
         this.slotClicked(slot, invSlot, button, slotActionType);
     }
 
@@ -108,10 +109,12 @@ public abstract class AbstractContainerScreenMixin extends Screen implements Slo
         }
     }
 
-    @Inject(method = "extractSlot", at = @At("RETURN"))
-    public void Chestifier$DrawSlotIndex(GuiGraphicsExtractor extractor, Slot slot, CallbackInfo ci) {
+    @Inject(method = "extractRenderState", at = @At("RETURN"))
+    public void Chestifier$DrawSlotIndex(GuiGraphicsExtractor extractor, CallbackInfo ci) {
         if (KeyModifiers.hasAltDown()) {
-            extractor.text(this.font, Integer.toString(slot.index), slot.x, slot.y, 0x808090, false);
+            for (Slot slot : this.menu.slots) {
+                extractor.text(this.font, Integer.toString(slot.index), leftPos + slot.x, topPos + slot.y, 0x808090, false);
+            }
         }
     }
 
